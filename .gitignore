@@ -1,3 +1,7 @@
+# Agent
+sessions/
+TREE.md
+
 # Data (large / generated)
 data/simulated/
 data/raw/

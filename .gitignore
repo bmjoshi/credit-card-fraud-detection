@@ -1,0 +1,31 @@
+# Data (large / generated)
+data/simulated/
+data/raw/
+*.pkl
+*.parquet
+
+# Models
+models/*.pkl
+models/candidate/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env.local
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Airflow
+airflow/logs/
+
+# Docker volumes (bind-mounted)
+spark-checkpoints/
+
+# Editor
+.idea/
+.vscode/
+*.swp

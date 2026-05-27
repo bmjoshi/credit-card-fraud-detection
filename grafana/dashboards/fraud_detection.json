@@ -1,0 +1,494 @@
+{
+  "__inputs": [],
+  "__requires": [
+    {"type": "grafana", "id": "grafana", "name": "Grafana", "version": "10.0.0"},
+    {"type": "datasource", "id": "postgres", "name": "PostgreSQL", "version": "1.0.0"},
+    {"type": "panel", "id": "stat", "name": "Stat", "version": ""},
+    {"type": "panel", "id": "timeseries", "name": "Time series", "version": ""},
+    {"type": "panel", "id": "table", "name": "Table", "version": ""},
+    {"type": "panel", "id": "piechart", "name": "Pie chart", "version": ""},
+    {"type": "panel", "id": "gauge", "name": "Gauge", "version": ""}
+  ],
+  "annotations": {"list": []},
+  "description": "Real-time credit card fraud detection monitoring dashboard",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total Transactions (24h)",
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "blue", "value": null}]
+          },
+          "unit": "short",
+          "mappings": []
+        }
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS value FROM transactions_scored WHERE detected_at >= NOW() - INTERVAL '24 hours'",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Fraud Alerts (24h)",
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 10},
+              {"color": "red", "value": 50}
+            ]
+          },
+          "unit": "short",
+          "mappings": []
+        }
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS value FROM transactions_scored WHERE is_fraud_predicted = 1 AND detected_at >= NOW() - INTERVAL '24 hours'",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Fraud Rate (24h)",
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 0},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 0.005},
+              {"color": "red", "value": 0.02}
+            ]
+          },
+          "unit": "percentunit",
+          "decimals": 4,
+          "mappings": []
+        }
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "table",
+          "rawSql": "SELECT ROUND(AVG(is_fraud_predicted::float)::numeric, 6) AS value FROM transactions_scored WHERE detected_at >= NOW() - INTERVAL '24 hours'",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Avg Fraud Amount (24h)",
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 0},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "orange", "value": 200},
+              {"color": "red", "value": 500}
+            ]
+          },
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "mappings": []
+        }
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "table",
+          "rawSql": "SELECT ROUND(AVG(tx_amount)::numeric, 2) AS value FROM transactions_scored WHERE is_fraud_predicted = 1 AND detected_at >= NOW() - INTERVAL '24 hours'",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Open Alerts",
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 0},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 5},
+              {"color": "red", "value": 20}
+            ]
+          },
+          "unit": "short",
+          "mappings": []
+        }
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS value FROM pattern_shift_alerts WHERE acknowledged = false AND created_at >= NOW() - INTERVAL '7 days'",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Pattern Shift Alerts (7d)",
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 0},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {"color": "green", "value": null},
+              {"color": "yellow", "value": 1},
+              {"color": "red", "value": 3}
+            ]
+          },
+          "unit": "short",
+          "mappings": []
+        }
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS value FROM pattern_shift_alerts WHERE created_at >= NOW() - INTERVAL '7 days'",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Transactions & Fraud Detections Over Time",
+      "gridPos": {"h": 8, "w": 16, "x": 0, "y": 4},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {
+        "tooltip": {"mode": "multi", "sort": "none"},
+        "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {"type": "linear"},
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {"group": "A", "mode": "none"},
+            "thresholdsStyle": {"mode": "off"}
+          },
+          "unit": "short"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "time_series",
+          "rawSql": "SELECT date_trunc('minute', detected_at) AS time, COUNT(*) AS \"Total Transactions\" FROM transactions_scored WHERE $__timeFilter(detected_at) GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "time_series",
+          "rawSql": "SELECT date_trunc('minute', detected_at) AS time, SUM(is_fraud_predicted) AS \"Fraud Detected\" FROM transactions_scored WHERE $__timeFilter(detected_at) GROUP BY 1 ORDER BY 1",
+          "refId": "B"
+        },
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "time_series",
+          "rawSql": "SELECT date_trunc('minute', detected_at) AS time, SUM(tx_fraud) AS \"Ground Truth Fraud\" FROM transactions_scored WHERE $__timeFilter(detected_at) GROUP BY 1 ORDER BY 1",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "piechart",
+      "title": "Fraud by Scenario",
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 4},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {
+        "reduceOptions": {"calcs": ["lastNotNull"]},
+        "pieType": "pie",
+        "tooltip": {"mode": "single", "sort": "none"},
+        "legend": {"displayMode": "table", "placement": "right", "showLegend": true, "values": ["value", "percent"]}
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "unit": "short"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "table",
+          "rawSql": "SELECT CASE tx_fraud_scenario WHEN 1 THEN 'Scenario 1 (High Amount)' WHEN 2 THEN 'Scenario 2 (Compromised Terminal)' WHEN 3 THEN 'Scenario 3 (Compromised Card)' ELSE 'Legitimate' END AS scenario, COUNT(*) AS count FROM transactions_scored WHERE $__timeFilter(detected_at) GROUP BY tx_fraud_scenario ORDER BY tx_fraud_scenario",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Fraud Probability Distribution Over Time",
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 12},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {
+        "tooltip": {"mode": "multi", "sort": "none"},
+        "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "pointSize": 3
+          },
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        }
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "time_series",
+          "rawSql": "SELECT date_trunc('minute', detected_at) AS time, AVG(fraud_probability) AS \"Avg Fraud Prob\", PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY fraud_probability) AS \"P95 Fraud Prob\" FROM transactions_scored WHERE $__timeFilter(detected_at) GROUP BY 1 ORDER BY 1",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Model Precision & Recall (Daily)",
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 12},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {
+        "tooltip": {"mode": "multi", "sort": "none"},
+        "legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "pointSize": 5
+          },
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        }
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "time_series",
+          "rawSql": "SELECT stat_date AS time, precision_score AS \"Precision\", recall_score AS \"Recall\" FROM daily_stats WHERE $__timeFilter(stat_date) ORDER BY stat_date",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Recent Fraud Alerts",
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 19},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {
+        "showHeader": true,
+        "sortBy": [{"displayName": "Detected At", "desc": true}]
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "displayMode": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "fraud_probability"},
+            "properties": [
+              {"id": "unit", "value": "percentunit"},
+              {"id": "decimals", "value": 4},
+              {"id": "custom.displayMode", "value": "color-background"},
+              {"id": "thresholds", "value": {
+                "mode": "absolute",
+                "steps": [
+                  {"color": "yellow", "value": null},
+                  {"color": "orange", "value": 0.7},
+                  {"color": "red", "value": 0.9}
+                ]
+              }}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "tx_amount"},
+            "properties": [{"id": "unit", "value": "currencyUSD"}, {"id": "decimals", "value": 2}]
+          },
+          {
+            "matcher": {"id": "byName", "options": "tx_fraud_scenario"},
+            "properties": [
+              {"id": "mappings", "value": [
+                {"type": "value", "options": {"1": {"text": "High Amount", "color": "orange"}, "2": {"text": "Compromised Terminal", "color": "red"}, "3": {"text": "Compromised Card", "color": "purple"}, "0": {"text": "N/A", "color": "green"}}}
+              ]},
+              {"id": "custom.displayMode", "value": "color-text"}
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "table",
+          "rawSql": "SELECT transaction_id, tx_datetime, customer_id, terminal_id, tx_amount, fraud_probability, tx_fraud_scenario, detected_at FROM transactions_scored WHERE is_fraud_predicted = 1 AND $__timeFilter(detected_at) ORDER BY detected_at DESC LIMIT 50",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Pattern Shift Alerts",
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 29},
+      "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+      "options": {"showHeader": true},
+      "fieldConfig": {
+        "defaults": {"custom": {"align": "auto", "displayMode": "auto"}},
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "severity"},
+            "properties": [
+              {"id": "mappings", "value": [
+                {"type": "value", "options": {"high": {"text": "HIGH", "color": "red"}, "medium": {"text": "MEDIUM", "color": "orange"}, "low": {"text": "LOW", "color": "yellow"}}}
+              ]},
+              {"id": "custom.displayMode", "value": "color-background"}
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "fraud-pg-ds"},
+          "format": "table",
+          "rawSql": "SELECT alert_date, metric_name, ROUND(baseline_value::numeric, 4) AS baseline, ROUND(current_value::numeric, 4) AS current_value, ROUND(deviation_pct::numeric, 2) AS deviation_pct, severity, message, acknowledged, created_at FROM pattern_shift_alerts ORDER BY created_at DESC LIMIT 20",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "tags": ["fraud-detection", "real-time", "ml"],
+  "templating": {"list": []},
+  "time": {"from": "now-24h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Credit Card Fraud Detection",
+  "uid": "fraud-detection-main",
+  "version": 1
+}
